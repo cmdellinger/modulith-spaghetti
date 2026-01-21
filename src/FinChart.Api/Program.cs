@@ -1,0 +1,112 @@
+using FinChart.Api.BackgroundServices;
+using FinChart.Core.Events;
+using FinChart.Modules.MarketData.Application.EventHandlers;
+using FinChart.Modules.MarketData.Application.Services;
+using FinChart.Modules.MarketData.Domain.Events;
+using FinChart.Modules.MarketData.Domain.Repositories;
+using FinChart.Modules.MarketData.Infrastructure.Connectors;
+using FinChart.Modules.MarketData.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+
+// Configure Controllers
+builder.Services.AddControllers();
+
+// Configure Swagger/OpenAPI
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new()
+    {
+        Title = "FinChart API",
+        Version = "v1",
+        Description = "Financial charting application API for real-time market data"
+    });
+});
+
+// Configure Database
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+builder.Services.AddDbContext<MarketDataDbContext>(options =>
+    options.UseNpgsql(connectionString, npgsqlOptions =>
+    {
+        npgsqlOptions.EnableRetryOnFailure(
+            maxRetryCount: 5,
+            maxRetryDelay: TimeSpan.FromSeconds(10),
+            errorCodesToAdd: null);
+    }));
+
+// Configure Core Services
+builder.Services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
+
+// Configure MarketData Module Services
+builder.Services.AddScoped<IMarketDataRepository, MarketDataRepository>();
+builder.Services.AddScoped<IMarketDataService, MarketDataService>();
+builder.Services.AddSingleton<IMarketDataCollectorService, MarketDataCollectorService>();
+
+// Configure Exchange Connectors
+builder.Services.Configure<BinanceOptions>(builder.Configuration.GetSection("Exchanges:Binance"));
+builder.Services.Configure<BybitOptions>(builder.Configuration.GetSection("Exchanges:Bybit"));
+builder.Services.Configure<CoinbaseOptions>(builder.Configuration.GetSection("Exchanges:Coinbase"));
+builder.Services.AddSingleton<BinanceConnector>();
+builder.Services.AddSingleton<BybitConnector>();
+builder.Services.AddSingleton<CoinbaseConnector>();
+
+// Configure Event Handlers
+builder.Services.AddScoped<IDomainEventHandler<CandleUpdatedEvent>, CandleUpdatedEventHandler>();
+builder.Services.AddScoped<IDomainEventHandler<TradeReceivedEvent>, TradeReceivedEventHandler>();
+
+// Configure Background Services
+builder.Services.AddHostedService<MarketDataCollectorBackgroundService>();
+
+// Configure CORS for Angular frontend
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngularApp", policy =>
+    {
+        policy.WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? new[] { "http://localhost:4200" })
+              .AllowAnyMethod()
+              .AllowAnyHeader()
+              .AllowCredentials();
+    });
+});
+
+var app = builder.Build();
+
+// Run database migrations
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<MarketDataDbContext>();
+        await context.Database.MigrateAsync();
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "An error occurred while migrating the database");
+    }
+}
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "FinChart API v1");
+    });
+}
+
+app.UseHttpsRedirection();
+
+app.UseCors("AllowAngularApp");
+
+app.UseAuthorization();
+
+app.MapControllers();
+
+app.Run();

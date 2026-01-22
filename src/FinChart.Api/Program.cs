@@ -1,12 +1,17 @@
 using FinChart.Api.BackgroundServices;
 using FinChart.Core.Events;
+using FinChart.Modules.Caching.Services;
 using FinChart.Modules.MarketData.Application.EventHandlers;
 using FinChart.Modules.MarketData.Application.Services;
 using FinChart.Modules.MarketData.Domain.Events;
 using FinChart.Modules.MarketData.Domain.Repositories;
 using FinChart.Modules.MarketData.Infrastructure.Connectors;
 using FinChart.Modules.MarketData.Infrastructure.Persistence;
+using FinChart.Modules.Notifications.EventHandlers;
+using FinChart.Modules.Notifications.Hubs;
+using FinChart.Modules.Notifications.Services;
 using Microsoft.EntityFrameworkCore;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,6 +43,24 @@ builder.Services.AddDbContext<MarketDataDbContext>(options =>
             errorCodesToAdd: null);
     }));
 
+// Configure Redis
+var redisConnectionString = builder.Configuration.GetConnectionString("Redis") ?? "localhost:6379";
+builder.Services.AddSingleton<IConnectionMultiplexer>(sp =>
+{
+    var configuration = ConfigurationOptions.Parse(redisConnectionString);
+    configuration.AbortOnConnectFail = false;
+    return ConnectionMultiplexer.Connect(configuration);
+});
+
+// Configure SignalR
+builder.Services.AddSignalR(options =>
+{
+    options.EnableDetailedErrors = builder.Environment.IsDevelopment();
+    options.MaximumReceiveMessageSize = 102400; // 100KB
+    options.KeepAliveInterval = TimeSpan.FromSeconds(15);
+    options.ClientTimeoutInterval = TimeSpan.FromSeconds(30);
+});
+
 // Configure Core Services
 builder.Services.AddSingleton<IDomainEventDispatcher, DomainEventDispatcher>();
 
@@ -54,9 +77,21 @@ builder.Services.AddSingleton<BinanceConnector>();
 builder.Services.AddSingleton<BybitConnector>();
 builder.Services.AddSingleton<CoinbaseConnector>();
 
-// Configure Event Handlers
+// Configure Caching Services
+builder.Services.AddSingleton<ICacheService, CacheService>();
+builder.Services.AddSingleton<IRedisStreamManager, RedisStreamManager>();
+builder.Services.AddSingleton<MarketDataCacheService>();
+
+// Configure Notification Services
+builder.Services.AddScoped<IMarketDataNotificationService, MarketDataNotificationService>();
+
+// Configure Event Handlers - Persistence
 builder.Services.AddScoped<IDomainEventHandler<CandleUpdatedEvent>, CandleUpdatedEventHandler>();
 builder.Services.AddScoped<IDomainEventHandler<TradeReceivedEvent>, TradeReceivedEventHandler>();
+
+// Configure Event Handlers - Notifications (run in parallel with persistence)
+builder.Services.AddScoped<IDomainEventHandler<CandleUpdatedEvent>, CandleUpdatedNotificationHandler>();
+builder.Services.AddScoped<IDomainEventHandler<TradeReceivedEvent>, TradeReceivedNotificationHandler>();
 
 // Configure Background Services
 builder.Services.AddHostedService<MarketDataCollectorBackgroundService>();
@@ -108,5 +143,8 @@ app.UseCors("AllowAngularApp");
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Map SignalR hubs
+app.MapHub<MarketDataHub>("/hubs/marketdata");
 
 app.Run();

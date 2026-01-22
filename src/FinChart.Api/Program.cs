@@ -1,6 +1,8 @@
 using FinChart.Api.BackgroundServices;
 using FinChart.Core.Events;
 using FinChart.Modules.Caching.Services;
+using FinChart.Modules.Charts.Application.Services;
+using FinChart.Modules.Charts.Domain.Services;
 using FinChart.Modules.MarketData.Application.EventHandlers;
 using FinChart.Modules.MarketData.Application.Services;
 using FinChart.Modules.MarketData.Domain.Events;
@@ -82,8 +84,13 @@ builder.Services.AddSingleton<ICacheService, CacheService>();
 builder.Services.AddSingleton<IRedisStreamManager, RedisStreamManager>();
 builder.Services.AddSingleton<MarketDataCacheService>();
 
+// Configure Charts Module Services
+builder.Services.AddSingleton<CandleAggregationService>();
+builder.Services.AddScoped<IChartDataService, ChartDataService>();
+
 // Configure Notification Services
 builder.Services.AddScoped<IMarketDataNotificationService, MarketDataNotificationService>();
+builder.Services.AddScoped<IChartNotificationService, ChartNotificationService>();
 
 // Configure Event Handlers - Persistence
 builder.Services.AddScoped<IDomainEventHandler<CandleUpdatedEvent>, CandleUpdatedEventHandler>();
@@ -146,5 +153,6 @@ app.MapControllers();
 
 // Map SignalR hubs
 app.MapHub<MarketDataHub>("/hubs/marketdata");
+app.MapHub<ChartHub>("/hubs/charts");
 
 app.Run();

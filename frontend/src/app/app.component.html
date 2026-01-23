@@ -15,7 +15,7 @@
 
   <main class="app-main">
     <div class="info-section">
-      <h2>Phase 7: Angular Frontend - Foundation</h2>
+      <h2>Phase 8: Angular Frontend - Charts Feature</h2>
       <p>{{ connectionMessage }}</p>
 
       <div *ngIf="symbols.length > 0" class="symbols-list">
@@ -26,6 +26,26 @@
       </div>
     </div>
 
+    <!-- Candlestick Chart -->
+    <div class="chart-section" *ngIf="showChart">
+      <app-resizable-panel
+        title="BTC/USDT Chart"
+        [width]="900"
+        [height]="700"
+        [resizable]="true"
+        [draggable]="true"
+        [closable]="true"
+        (close)="onCloseChart()">
+        <app-candlestick-chart
+          symbol="BTCUSDT"
+          exchange="coinbase"
+          [initialTimeframe]="'1h'"
+          [candleCount]="200">
+        </app-candlestick-chart>
+      </app-resizable-panel>
+    </div>
+
+    <!-- Demo Panel -->
     <div class="panels-container">
       <app-resizable-panel
         *ngIf="showPanel"
@@ -51,7 +71,7 @@
   </main>
 
   <footer class="app-footer">
-    <p>FinChart - Financial Charting Application | Phase 7: Angular Frontend Foundation</p>
+    <p>FinChart - Financial Charting Application | Phase 8: Candlestick Charts with Real-Time Updates</p>
   </footer>
 </div>
 

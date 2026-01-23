@@ -4,11 +4,12 @@ import { RouterOutlet } from '@angular/router';
 import { SignalRService, ConnectionState } from './core/services/signalr.service';
 import { ApiService } from './core/services/api.service';
 import { ResizablePanelComponent } from './shared/components/resizable-panel/resizable-panel.component';
+import { CandlestickChartComponent } from './features/charts/components/candlestick-chart/candlestick-chart.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, ResizablePanelComponent],
+  imports: [CommonModule, RouterOutlet, ResizablePanelComponent, CandlestickChartComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -18,6 +19,7 @@ export class AppComponent implements OnInit, OnDestroy {
   symbols: string[] = [];
   connectionMessage: string = 'Connecting to SignalR...';
   showPanel = true;
+  showChart = true;
 
   constructor(
     private signalRService: SignalRService,
@@ -73,6 +75,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
   onClosePanel(): void {
     this.showPanel = false;
+  }
+
+  onCloseChart(): void {
+    this.showChart = false;
   }
 
   getConnectionStateClass(state: ConnectionState): string {

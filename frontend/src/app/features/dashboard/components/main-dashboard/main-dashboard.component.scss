@@ -1,0 +1,287 @@
+.dashboard-container {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f5f5f5;
+  overflow: hidden;
+}
+
+.dashboard-toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 100;
+
+  h2 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+
+    svg {
+      display: block;
+    }
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+
+  .btn-add {
+    background: white;
+    color: #667eea;
+
+    &:hover {
+      background: #f8f9fa;
+    }
+  }
+
+  .btn-reset {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+  }
+
+  .btn-clear {
+    background: rgba(244, 67, 54, 0.9);
+    color: white;
+
+    &:hover {
+      background: #f44336;
+    }
+  }
+}
+
+.add-panel-menu {
+  position: absolute;
+  top: 70px;
+  right: 20px;
+  width: 250px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  z-index: 1000;
+
+  .menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #667eea;
+    color: white;
+    font-weight: 600;
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0;
+      width: 24px;
+      height: 24px;
+
+      &:hover {
+        opacity: 0.8;
+      }
+    }
+  }
+
+  .menu-items {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .menu-item {
+    padding: 12px 16px;
+    border: none;
+    background: white;
+    text-align: left;
+    cursor: pointer;
+    font-size: 14px;
+    border-bottom: 1px solid #e0e0e0;
+    transition: background 0.15s ease;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &:hover {
+      background: #f5f5f5;
+    }
+
+    &:active {
+      background: #e0e0e0;
+    }
+  }
+}
+
+.dashboard-workspace {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  background: #f5f5f5;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #999;
+  text-align: center;
+
+  svg {
+    opacity: 0.3;
+    margin-bottom: 20px;
+  }
+
+  h3 {
+    margin: 0 0 10px 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: #666;
+  }
+
+  p {
+    margin: 0;
+    font-size: 16px;
+  }
+}
+
+.panel-wrapper {
+  position: absolute;
+  cursor: move;
+
+  &:hover .drag-handle {
+    opacity: 0.8;
+  }
+
+  &.cdk-drag-dragging {
+    z-index: 10000 !important;
+    opacity: 0.9;
+
+    .drag-handle {
+      opacity: 1;
+    }
+  }
+
+  &.cdk-drag-animating {
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+.drag-handle {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 24px;
+  height: 24px;
+  background: rgba(102, 126, 234, 0.8);
+  border-radius: 4px;
+  cursor: move;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.3;
+  transition: opacity 0.2s ease;
+  z-index: 10;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 2px;
+    background: white;
+    border-radius: 1px;
+  }
+
+  &::before {
+    top: 8px;
+    box-shadow: 0 4px 0 white, 0 8px 0 white;
+  }
+
+  &:hover {
+    opacity: 1;
+    background: rgba(102, 126, 234, 1);
+  }
+}
+
+// CDK Drag placeholder
+.cdk-drag-placeholder {
+  opacity: 0.4;
+}
+
+// CDK Drag preview
+.cdk-drag-preview {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  opacity: 0.9;
+}
+
+// Responsive design
+@media (max-width: 768px) {
+  .dashboard-toolbar {
+    flex-direction: column;
+    gap: 10px;
+
+    h2 {
+      font-size: 20px;
+    }
+
+    .toolbar-actions {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  .add-panel-menu {
+    right: 10px;
+    left: 10px;
+    width: auto;
+  }
+
+  .panel-wrapper {
+    // On mobile, panels should be easier to drag
+    .drag-handle {
+      opacity: 0.6;
+      width: 32px;
+      height: 32px;
+    }
+  }
+}

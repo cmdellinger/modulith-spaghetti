@@ -26,7 +26,11 @@
       "Bash(git push:*)",
       "Bash(dotnet list:*)",
       "Bash(dotnet run)",
-      "Bash(git commit:*)"
+      "Bash(git commit:*)",
+      "Bash(ng version:*)",
+      "Bash(ng new:*)",
+      "Bash(npm install:*)",
+      "Bash(npm run build:*)"
     ]
   }
 }

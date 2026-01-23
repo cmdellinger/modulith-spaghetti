@@ -30,7 +30,8 @@
       "Bash(ng version:*)",
       "Bash(ng new:*)",
       "Bash(npm install:*)",
-      "Bash(npm run build:*)"
+      "Bash(npm run build:*)",
+      "Bash(find:*)"
     ]
   }
 }

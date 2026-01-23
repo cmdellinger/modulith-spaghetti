@@ -50,7 +50,7 @@ services:
       dockerfile: src/FinChart.Api/Dockerfile
     container_name: finchart-api
     ports:
-      - "5000:5000"
+      - "5001:5000"
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: "http://+:5000"
@@ -58,6 +58,7 @@ services:
       Redis__ConnectionString: "redis:6379"
       Cors__AllowedOrigins__0: "http://localhost:4200"
       Cors__AllowedOrigins__1: "http://frontend"
+      Cors__AllowedOrigins__2: "http://localhost:5001"
       Binance__WsEndpoint: "wss://stream.binance.com:9443/ws"
       Bybit__WsEndpoint: "wss://stream.bybit.com/v5/public/linear"
       Coinbase__WsEndpoint: "wss://ws-feed.exchange.coinbase.com"

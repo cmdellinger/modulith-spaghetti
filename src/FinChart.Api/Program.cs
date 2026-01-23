@@ -15,6 +15,7 @@ using FinChart.Modules.Notifications.Services;
 using FinChart.Modules.OrderBook.Application.Services;
 using FinChart.Modules.OrderBook.Domain.Repositories;
 using FinChart.Modules.OrderBook.Infrastructure.Persistence;
+using FinChart.Modules.Analytics.Application.Services;
 using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
 
@@ -94,6 +95,10 @@ builder.Services.AddScoped<IChartDataService, ChartDataService>();
 // Configure OrderBook Module Services
 builder.Services.AddScoped<IOrderBookRepository, OrderBookRepository>();
 builder.Services.AddScoped<IHeatmapService, HeatmapService>();
+
+// Configure Analytics Module Services
+builder.Services.AddScoped<IReturnCalculationService, ReturnCalculationService>();
+builder.Services.AddScoped<ISpaghettiChartService, SpaghettiChartService>();
 
 // Configure Notification Services
 builder.Services.AddScoped<IMarketDataNotificationService, MarketDataNotificationService>();

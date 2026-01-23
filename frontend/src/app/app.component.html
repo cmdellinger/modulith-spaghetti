@@ -1,0 +1,58 @@
+<div class="app-container">
+  <header class="app-header">
+    <h1>{{ title }}</h1>
+    <div class="connection-status">
+      <span class="status-label">Market Data:</span>
+      <ng-container *ngIf="marketDataState$ | async as state">
+        <span
+          class="status-indicator"
+          [class]="getConnectionStateClass(state)">
+          {{ getConnectionStateText(state) }}
+        </span>
+      </ng-container>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="info-section">
+      <h2>Phase 7: Angular Frontend - Foundation</h2>
+      <p>{{ connectionMessage }}</p>
+
+      <div *ngIf="symbols.length > 0" class="symbols-list">
+        <h3>Available Symbols ({{ symbols.length }}):</h3>
+        <div class="symbols-grid">
+          <span *ngFor="let symbol of symbols" class="symbol-badge">{{ symbol }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panels-container">
+      <app-resizable-panel
+        *ngIf="showPanel"
+        title="Demo Panel"
+        [width]="400"
+        [height]="300"
+        [resizable]="true"
+        [draggable]="true"
+        [closable]="true"
+        (close)="onClosePanel()">
+        <div class="panel-demo-content">
+          <h3>Resizable & Draggable Panel</h3>
+          <p>This panel demonstrates the following features:</p>
+          <ul>
+            <li>Drag the header to move the panel</li>
+            <li>Drag the bottom-right corner to resize</li>
+            <li>Click the X button to close</li>
+          </ul>
+          <p class="feature-note">This component uses Angular CDK for drag and drop functionality.</p>
+        </div>
+      </app-resizable-panel>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <p>FinChart - Financial Charting Application | Phase 7: Angular Frontend Foundation</p>
+  </footer>
+</div>
+
+<router-outlet />

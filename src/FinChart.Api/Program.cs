@@ -12,6 +12,9 @@ using FinChart.Modules.MarketData.Infrastructure.Persistence;
 using FinChart.Modules.Notifications.EventHandlers;
 using FinChart.Modules.Notifications.Hubs;
 using FinChart.Modules.Notifications.Services;
+using FinChart.Modules.OrderBook.Application.Services;
+using FinChart.Modules.OrderBook.Domain.Repositories;
+using FinChart.Modules.OrderBook.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using StackExchange.Redis;
 
@@ -88,9 +91,14 @@ builder.Services.AddSingleton<MarketDataCacheService>();
 builder.Services.AddSingleton<CandleAggregationService>();
 builder.Services.AddScoped<IChartDataService, ChartDataService>();
 
+// Configure OrderBook Module Services
+builder.Services.AddScoped<IOrderBookRepository, OrderBookRepository>();
+builder.Services.AddScoped<IHeatmapService, HeatmapService>();
+
 // Configure Notification Services
 builder.Services.AddScoped<IMarketDataNotificationService, MarketDataNotificationService>();
 builder.Services.AddScoped<IChartNotificationService, ChartNotificationService>();
+builder.Services.AddScoped<IOrderBookNotificationService, OrderBookNotificationService>();
 
 // Configure Event Handlers - Persistence
 builder.Services.AddScoped<IDomainEventHandler<CandleUpdatedEvent>, CandleUpdatedEventHandler>();
@@ -154,5 +162,6 @@ app.MapControllers();
 // Map SignalR hubs
 app.MapHub<MarketDataHub>("/hubs/marketdata");
 app.MapHub<ChartHub>("/hubs/charts");
+app.MapHub<OrderBookHub>("/hubs/orderbook");
 
 app.Run();

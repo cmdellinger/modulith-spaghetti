@@ -25,7 +25,8 @@
       "Bash(git remote add:*)",
       "Bash(git push:*)",
       "Bash(dotnet list:*)",
-      "Bash(dotnet run)"
+      "Bash(dotnet run)",
+      "Bash(git commit:*)"
     ]
   }
 }

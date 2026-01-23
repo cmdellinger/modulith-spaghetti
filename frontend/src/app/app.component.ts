@@ -5,11 +5,12 @@ import { SignalRService, ConnectionState } from './core/services/signalr.service
 import { ApiService } from './core/services/api.service';
 import { ResizablePanelComponent } from './shared/components/resizable-panel/resizable-panel.component';
 import { CandlestickChartComponent } from './features/charts/components/candlestick-chart/candlestick-chart.component';
+import { OrderbookHeatmapComponent } from './features/orderbook/components/orderbook-heatmap/orderbook-heatmap.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, ResizablePanelComponent, CandlestickChartComponent],
+  imports: [CommonModule, RouterOutlet, ResizablePanelComponent, CandlestickChartComponent, OrderbookHeatmapComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -20,6 +21,7 @@ export class AppComponent implements OnInit, OnDestroy {
   connectionMessage: string = 'Connecting to SignalR...';
   showPanel = true;
   showChart = true;
+  showHeatmap = true;
 
   constructor(
     private signalRService: SignalRService,
@@ -79,6 +81,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
   onCloseChart(): void {
     this.showChart = false;
+  }
+
+  onCloseHeatmap(): void {
+    this.showHeatmap = false;
   }
 
   getConnectionStateClass(state: ConnectionState): string {

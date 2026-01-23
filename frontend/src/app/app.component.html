@@ -15,7 +15,7 @@
 
   <main class="app-main">
     <div class="info-section">
-      <h2>Phase 8: Angular Frontend - Charts Feature</h2>
+      <h2>Phase 9: Angular Frontend - Order Book Heatmaps</h2>
       <p>{{ connectionMessage }}</p>
 
       <div *ngIf="symbols.length > 0" class="symbols-list">
@@ -45,6 +45,25 @@
       </app-resizable-panel>
     </div>
 
+    <!-- Order Book Heatmap -->
+    <div class="chart-section" *ngIf="showHeatmap">
+      <app-resizable-panel
+        title="BTC/USDT Order Book Heatmap"
+        [width]="900"
+        [height]="700"
+        [resizable]="true"
+        [draggable]="true"
+        [closable]="true"
+        (close)="onCloseHeatmap()">
+        <app-orderbook-heatmap
+          symbol="BTCUSDT"
+          exchange="coinbase"
+          [sampleCount]="100"
+          [timeRange]="60">
+        </app-orderbook-heatmap>
+      </app-resizable-panel>
+    </div>
+
     <!-- Demo Panel -->
     <div class="panels-container">
       <app-resizable-panel
@@ -71,7 +90,7 @@
   </main>
 
   <footer class="app-footer">
-    <p>FinChart - Financial Charting Application | Phase 8: Candlestick Charts with Real-Time Updates</p>
+    <p>FinChart - Financial Charting Application | Phase 9: Order Book Heatmaps</p>
   </footer>
 </div>
 

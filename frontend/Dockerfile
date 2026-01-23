@@ -21,8 +21,8 @@ FROM nginx:alpine AS final
 # Copy custom nginx configuration
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# Copy built application from build stage
-COPY --from=build /app/dist/frontend /usr/share/nginx/html
+# Copy built application from build stage (Angular 17 outputs to browser subdirectory)
+COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html
 
 # Expose port 80
 EXPOSE 80

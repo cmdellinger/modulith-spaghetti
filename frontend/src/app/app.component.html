@@ -15,7 +15,7 @@
 
   <main class="app-main">
     <div class="info-section">
-      <h2>Phase 9: Angular Frontend - Order Book Heatmaps</h2>
+      <h2>Phase 10: Angular Frontend - Spaghetti Chart</h2>
       <p>{{ connectionMessage }}</p>
 
       <div *ngIf="symbols.length > 0" class="symbols-list">
@@ -24,6 +24,22 @@
           <span *ngFor="let symbol of symbols" class="symbol-badge">{{ symbol }}</span>
         </div>
       </div>
+    </div>
+
+    <!-- Spaghetti Chart -->
+    <div class="chart-section" *ngIf="showSpaghetti">
+      <app-resizable-panel
+        title="Cryptocurrency Returns - Spaghetti Chart"
+        [width]="1100"
+        [height]="850"
+        [resizable]="true"
+        [draggable]="true"
+        [closable]="true"
+        (close)="onCloseSpaghetti()">
+        <app-spaghetti-chart
+          [topN]="200">
+        </app-spaghetti-chart>
+      </app-resizable-panel>
     </div>
 
     <!-- Candlestick Chart -->
@@ -90,7 +106,7 @@
   </main>
 
   <footer class="app-footer">
-    <p>FinChart - Financial Charting Application | Phase 9: Order Book Heatmaps</p>
+    <p>FinChart - Financial Charting Application | Phase 10: Spaghetti Chart with Anchor Points</p>
   </footer>
 </div>
 

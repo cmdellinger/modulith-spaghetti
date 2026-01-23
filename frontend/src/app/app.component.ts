@@ -6,11 +6,12 @@ import { ApiService } from './core/services/api.service';
 import { ResizablePanelComponent } from './shared/components/resizable-panel/resizable-panel.component';
 import { CandlestickChartComponent } from './features/charts/components/candlestick-chart/candlestick-chart.component';
 import { OrderbookHeatmapComponent } from './features/orderbook/components/orderbook-heatmap/orderbook-heatmap.component';
+import { SpaghettiChartComponent } from './features/spaghetti/components/spaghetti-chart/spaghetti-chart.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, ResizablePanelComponent, CandlestickChartComponent, OrderbookHeatmapComponent],
+  imports: [CommonModule, RouterOutlet, ResizablePanelComponent, CandlestickChartComponent, OrderbookHeatmapComponent, SpaghettiChartComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
@@ -22,6 +23,7 @@ export class AppComponent implements OnInit, OnDestroy {
   showPanel = true;
   showChart = true;
   showHeatmap = true;
+  showSpaghetti = true;
 
   constructor(
     private signalRService: SignalRService,
@@ -85,6 +87,10 @@ export class AppComponent implements OnInit, OnDestroy {
 
   onCloseHeatmap(): void {
     this.showHeatmap = false;
+  }
+
+  onCloseSpaghetti(): void {
+    this.showSpaghetti = false;
   }
 
   getConnectionStateClass(state: ConnectionState): string {

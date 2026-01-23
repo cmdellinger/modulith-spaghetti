@@ -22,6 +22,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
 
   # Redis Service
   redis:
@@ -40,6 +41,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
 
   # .NET API Service
   api:
@@ -48,13 +50,14 @@ services:
       dockerfile: src/FinChart.Api/Dockerfile
     container_name: finchart-api
     ports:
-      - "5000:8080"
-      - "5001:8081"
+      - "5000:5000"
     environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      ASPNETCORE_URLS: "http://+:8080;https://+:8081"
-      ConnectionStrings__TimescaleDb: "Host=timescaledb;Port=5432;Database=finchart;Username=finchart_user;Password=${DB_PASSWORD:-dev_password}"
-      ConnectionStrings__Redis: "redis:6379"
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: "http://+:5000"
+      ConnectionStrings__DefaultConnection: "Host=timescaledb;Port=5432;Database=finchart;Username=finchart_user;Password=${DB_PASSWORD:-dev_password}"
+      Redis__ConnectionString: "redis:6379"
+      Cors__AllowedOrigins__0: "http://localhost:4200"
+      Cors__AllowedOrigins__1: "http://frontend"
       Binance__WsEndpoint: "wss://stream.binance.com:9443/ws"
       Bybit__WsEndpoint: "wss://stream.bybit.com/v5/public/linear"
       Coinbase__WsEndpoint: "wss://ws-feed.exchange.coinbase.com"
@@ -65,8 +68,13 @@ services:
         condition: service_healthy
     networks:
       - finchart-network
-    volumes:
-      - ~/.aspnet/https:/https:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    restart: unless-stopped
 
   # Angular Frontend Service
   frontend:
@@ -76,12 +84,18 @@ services:
     container_name: finchart-frontend
     ports:
       - "4200:80"
-    environment:
-      API_URL: "http://api:8080"
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     networks:
       - finchart-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
 
   # Redis Commander (Optional - for development)
   redis-commander:

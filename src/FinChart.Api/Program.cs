@@ -169,4 +169,7 @@ app.MapHub<MarketDataHub>("/hubs/marketdata");
 app.MapHub<ChartHub>("/hubs/charts");
 app.MapHub<OrderBookHub>("/hubs/orderbook");
 
+// Health check endpoint for Docker
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow }));
+
 app.Run();
